@@ -8,7 +8,7 @@ const useGroups = document.getElementById("use-card-groups");
 const trayBoard = document.getElementById("group-trays");
 const pool = document.getElementById("settings-pool");
 const feedback = document.getElementById("settings-feedback");
-const titleByteLimit = 40;
+const titleByteLimit = 100;
 const titleEncoder = new TextEncoder();
 const letterSegments = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("ko", {granularity:"grapheme"}) : null;
 let shareDraft = null;
@@ -16,8 +16,6 @@ let poolType = "normal";
 let composingTitle = false;
 let cardDrag = null;
 let suppressDragClick = false;
-
-titleField.placeholder = `최대 ${titleByteLimit}바이트`;
 
 function openShareSettings() {
   shareDraft = state.share ? structuredClone(state.share) : {useTitle:false, title:"", useGroups:false, groups:null};
@@ -36,31 +34,30 @@ function openShareSettings() {
 }
 
 function syncTitle() {
-  let value = titleField.value;
-  if (!composingTitle) {
-    value = value.normalize("NFC");
-    if (titleEncoder.encode(value).length > titleByteLimit) {
-      const letters = letterSegments ? letterSegments.segment(value) : value;
-      let used = 0;
-      value = "";
-      for (const segment of letters) {
-        const letter = typeof segment === "string" ? segment : segment.segment;
-        const bytes = titleEncoder.encode(letter).length;
-        if (used + bytes > titleByteLimit) break;
-        value += letter;
-        used += bytes;
-      }
-      feedback.textContent = `제목은 UTF-8 기준 ${titleByteLimit}바이트까지 입력할 수 있어요.`;
+  if (composingTitle) return;
+  let value = titleField.value.normalize("NFC");
+  if (titleEncoder.encode(value).length > titleByteLimit) {
+    const letters = letterSegments ? letterSegments.segment(value) : value;
+    let used = 0;
+    value = "";
+    for (const segment of letters) {
+      const letter = typeof segment === "string" ? segment : segment.segment;
+      const bytes = titleEncoder.encode(letter).length;
+      if (used + bytes > titleByteLimit) break;
+      value += letter;
+      used += bytes;
     }
-    if (titleField.value !== value) {
-      const cursor = Math.min(titleField.selectionStart ?? value.length, value.length);
-      titleField.value = value;
-      titleField.setSelectionRange(cursor,cursor);
-    }
-    shareDraft.title = value;
-    titleField.setCustomValidity(useTitle.checked && !value.trim() ? "덱 제목을 입력해 주세요." : "");
+    feedback.textContent = `${titleByteLimit}바이트까지만 입력할 수 있어요.`;
+  } else if (value !== shareDraft.title) {
+    feedback.textContent = "";
   }
-  document.getElementById("title-bytes").textContent = `${titleEncoder.encode(value).length} / ${titleByteLimit}바이트`;
+  if (titleField.value !== value) {
+    const cursor = Math.min(titleField.selectionStart ?? value.length, value.length);
+    titleField.value = value;
+    titleField.setSelectionRange(cursor,cursor);
+  }
+  shareDraft.title = value;
+  titleField.setCustomValidity(useTitle.checked && !value.trim() ? "덱 제목을 입력해 주세요." : "");
 }
 
 function showGroupOptions() {
@@ -236,6 +233,7 @@ trayBoard.addEventListener("click", event => {
 
 useTitle.addEventListener("change", () => {
   shareDraft.useTitle = useTitle.checked;
+  feedback.textContent = "";
   titleField.disabled = !useTitle.checked;
   syncTitle();
   if (useTitle.checked) titleField.focus();

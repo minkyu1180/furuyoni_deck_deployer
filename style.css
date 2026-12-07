@@ -453,10 +453,11 @@ dialog.card-dialog { width: fit-content; max-width: calc(100% - 24px); padding: 
 .setting-row + .setting-row { border-top: 1px solid var(--rule); }
 .option-check { flex: none; display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .option-check input { width: 17px; height: 17px; margin: 0; accent-color: #ba6b80; cursor: pointer; }
-.title-field { display: flex; flex: 1; min-width: 0; max-width: 400px; align-items: center; gap: 9px; margin-left: auto; }
-#deck-title { min-width: 0; width: 100%; color: var(--ink); border: 1px solid #79616c; background: #19171b; border-radius: 3px; font-size: 13px; padding: 6px 8px; }
+#deck-title {
+  flex: 1; min-width: 0; max-width: 400px; margin-left: auto;
+  color: var(--ink); border: 1px solid #79616c; background: #19171b; border-radius: 3px; font-size: 13px; padding: 6px 8px;
+}
 #deck-title:disabled { opacity: .52; }
-#title-bytes { white-space: nowrap; min-width: 78px; color: var(--soft); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
 #group-hint, .selector-bar p { font-size: 11px; line-height: 1.4; color: var(--soft); }
 #group-hint { margin-left: auto; text-align: right; }
 #group-trays {
@@ -516,7 +517,6 @@ dialog.card-dialog { width: fit-content; max-width: calc(100% - 24px); padding: 
   .settings-body { padding: 3px 8px 7px; }
   .setting-row { gap: 7px; }
   .option-check { font-size: 12px; gap: 4px; }
-  .title-field { gap: 4px; } #title-bytes { min-width: 62px; font-size: 10px; }
   #group-hint,.selector-bar p { font-size: 10px; }
   #group-trays { padding: 5px; --tray-card: clamp(41px,7dvh,60px); }
   .group-tray { grid-template-columns: 37px minmax(0,1fr); padding: 4px; }
