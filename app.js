@@ -226,7 +226,9 @@ function renderBuilder() {
   const specials = pair.map(goddess => '<div class="special-group" role="group" aria-label="' + escapeText(nameOf(goddess)) +
     ' 비장패" style="--cols:' + goddess.special.length + '">' + goddess.special.map(id => cardTile(id, "special")).join("") + '</div>');
   main.innerHTML = '<div class="page-intro deck-intro"><div><h1>카드 구축</h1>' + pairPills() + '</div>' +
-    '<div class="builder-actions"><button class="quiet" data-action="selection">' + icon("back") + '여신 선택</button></div></div>' +
+    '<div class="builder-actions"><button type="button" class="quiet" data-reset-cards="normal">통상 리셋</button>' +
+    '<button type="button" class="quiet" data-reset-cards="special">비장 리셋</button>' +
+    '<button type="button" class="quiet" data-action="selection">' + icon("back") + '여신 선택</button></div></div>' +
     '<div class="workbench"><div class="card-board"><section aria-label="통상패 선택">' + boardHeading("normal") + rows.join("") +
     '</section><section class="special-section" aria-label="비장패 선택">' + boardHeading("special") +
     '<div class="special-groups">' + specials.join("") + '</div></section></div>' +
@@ -238,9 +240,25 @@ function renderBuilder() {
 function updateCardCounts() {
   for (const type of types) {
     main.querySelector('[data-count="' + type + '"]').textContent = state[type].size + " / " + limits[type];
+    main.querySelector('[data-reset-cards="' + type + '"]').disabled = state[type].size === 0;
   }
   document.getElementById("mobile-counts").textContent = "통상패 " + state.normal.size + "/7　·　비장패 " + state.special.size + "/3";
   main.querySelectorAll('[data-action="finish"]').forEach(button => { button.disabled = !deckReady(); });
+}
+
+function resetCards(type) {
+  const selection = state[type];
+  const groups = state.share?.groups?.[type];
+  if (groups) {
+    for (const group of Object.keys(groups)) {
+      groups[group] = groups[group].filter(id => !selection.has(id));
+    }
+  }
+  selection.clear();
+  for (const button of main.querySelectorAll('[data-card][data-kind="' + type + '"][aria-pressed="true"]')) {
+    button.setAttribute("aria-pressed", "false");
+  }
+  updateCardCounts();
 }
 
 function toggleCard(button) {
@@ -390,6 +408,7 @@ function go(step, historyMode = "push") {
   if (shareDialog.open) shareDialog.close();
   if (step >= 1 && !pairReady()) step = 0;
   if (step === 2 && !deckReady()) step = 1;
+  if (step === 0 && state.step !== 0) clearDeck();
   if (historyMode === "push" && state.step !== step) history.pushState({deckStep:step}, "");
   state.step = step;
   main.dataset.screen = ["selection", "builder", "share"][step];
@@ -401,13 +420,12 @@ function go(step, historyMode = "push") {
   }
 }
 
-function newDeck() {
+function clearDeck() {
   state.pair = [null,null];
   state.normal.clear(); state.special.clear();
   state.search = ""; state.filter = "all";
   state.share = null;
   resultImage = null; resultKey = "";
-  go(0);
 }
 
 document.addEventListener("click", async event => {
@@ -417,16 +435,17 @@ document.addEventListener("click", async event => {
   if (goddessId) chooseGoddess(goddessId);
   else if (button.dataset.filter) { state.filter = button.dataset.filter; renderRoster(); }
   else if (button.dataset.card) toggleCard(button);
+  else if (button.dataset.resetCards) resetCards(button.dataset.resetCards);
   else if (button.dataset.zoom) zoomCard(button.dataset.zoom);
   else {
     switch (button.dataset.action) {
       case "guide": help(); break;
       case "close": dialog.close(); break;
+      case "new":
       case "selection": go(0); break;
       case "build": go(1); break;
       case "finish": go(2); break;
       case "settings": openShareSettings(); break;
-      case "new": newDeck(); break;
       case "retry": prepareImage(); break;
       case "copy-text": await copyText(); break;
       case "copy-image": await copyImage(); break;

@@ -74,7 +74,10 @@ function showGroupOptions() {
       Object.entries(groupNames).map(([key,label]) =>
         '<div class="group-tray" role="group" data-zone="' + key + '" data-kind="' + type +
         '" aria-label="' + kindNames[type] + ' ' + label + '"><div class="tray-legend"><b>' +
-        label + '</b><span class="tray-count"></span></div><div class="fan-space"><div class="card-fan"></div>' +
+        label + '</b><div class="tray-tools"><span class="tray-count"></span>' +
+        '<button type="button" class="tray-reset" aria-label="' + kindNames[type] + ' ' + label + ' 리셋" title="' +
+        kindNames[type] + ' ' + label + ' 리셋">' + icon("reset") + '</button></div></div>' +
+        '<div class="fan-space"><div class="card-fan"></div>' +
         '<span class="empty-tray">카드 없음</span></div></div>'
       ).join("") + '</div></section>'
     ).join("");
@@ -115,6 +118,7 @@ function renderTrays(focusId) {
       return b;
     }));
     tray.querySelector(".tray-count").textContent = ids.length + "장";
+    tray.querySelector(".tray-reset").disabled = ids.length === 0;
     tray.querySelector(".empty-tray").hidden = Boolean(ids.length);
   }
   if (focusId) buttons.get(focusId)?.focus({preventScroll:true});
@@ -250,6 +254,13 @@ shareDialog.addEventListener("click", event => {
   const b = event.target.closest("button");
   if (!b) return;
   if (b.hasAttribute("data-cancel-settings")) shareDialog.close();
+  else if (b.classList.contains("tray-reset")) {
+    const {kind,zone} = b.closest("[data-zone]").dataset;
+    shareDraft.groups[kind][zone] = [];
+    renderTrays();
+    updatePoolChecks();
+    feedback.textContent = kindNames[kind] + " " + groupNames[zone] + " 칸의 카드를 모두 제외했습니다.";
+  }
   else if (b.dataset.poolCard) togglePoolCard(b.dataset.poolCard);
   else if (b.dataset.poolType && b.dataset.poolType !== poolType) {
     poolType = b.dataset.poolType;
