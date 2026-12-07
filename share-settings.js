@@ -8,7 +8,7 @@ const useGroups = document.getElementById("use-card-groups");
 const trayBoard = document.getElementById("group-trays");
 const pool = document.getElementById("settings-pool");
 const feedback = document.getElementById("settings-feedback");
-const titleByteLimit = 20;
+const titleByteLimit = 40;
 const titleEncoder = new TextEncoder();
 const letterSegments = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("ko", {granularity:"grapheme"}) : null;
 let shareDraft = null;
@@ -16,6 +16,8 @@ let poolType = "normal";
 let composingTitle = false;
 let cardDrag = null;
 let suppressDragClick = false;
+
+titleField.placeholder = `최대 ${titleByteLimit}바이트`;
 
 function openShareSettings() {
   shareDraft = state.share ? structuredClone(state.share) : {useTitle:false, title:"", useGroups:false, groups:null};
@@ -48,7 +50,7 @@ function syncTitle() {
         value += letter;
         used += bytes;
       }
-      feedback.textContent = "제목은 UTF-8 기준 20바이트까지 입력할 수 있어요.";
+      feedback.textContent = `제목은 UTF-8 기준 ${titleByteLimit}바이트까지 입력할 수 있어요.`;
     }
     if (titleField.value !== value) {
       const cursor = Math.min(titleField.selectionStart ?? value.length, value.length);
@@ -58,7 +60,7 @@ function syncTitle() {
     shareDraft.title = value;
     titleField.setCustomValidity(useTitle.checked && !value.trim() ? "덱 제목을 입력해 주세요." : "");
   }
-  document.getElementById("title-bytes").textContent = titleEncoder.encode(value).length + " / 20바이트";
+  document.getElementById("title-bytes").textContent = `${titleEncoder.encode(value).length} / ${titleByteLimit}바이트`;
 }
 
 function showGroupOptions() {

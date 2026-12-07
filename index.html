@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css?v=8">
   <script defer src="catalog.js"></script>
   <script defer src="sheet.js?v=7"></script>
-  <script defer src="share-settings.js?v=7"></script>
+  <script defer src="share-settings.js?v=8"></script>
   <script defer src="app.js?v=8"></script>
 </head>
 <body>
@@ -58,8 +58,8 @@
         <div class="setting-row title-option">
           <label class="option-check"><input type="checkbox" id="use-deck-title" aria-controls="deck-title">덱 제목 지정</label>
           <div class="title-field">
-            <input type="text" id="deck-title" aria-label="덱 제목" aria-describedby="title-bytes" placeholder="원하는 제목 입력" autocomplete="off" disabled required>
-            <span id="title-bytes">0 / 20바이트</span>
+            <input type="text" id="deck-title" aria-label="덱 제목" aria-describedby="title-bytes" autocomplete="off" disabled required>
+            <span id="title-bytes"></span>
           </div>
         </div>
         <div class="setting-row group-option">
