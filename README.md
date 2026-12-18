@@ -1,4 +1,5 @@
 # 벚꽃결투 덱 빌더
+## https://furuyoni-deck-deployer.pages.dev
 
 재연 1-2시즌의 여신 두 명을 고르고, 통상패 7장과 비장패 3장으로 덱을 만듭니다.
 
